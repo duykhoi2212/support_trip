@@ -50,7 +50,7 @@ Tài liệu này hướng dẫn từng bước đưa nền tảng **GoX – Kế
    - **Region:** `Singapore (Southeast Asia)` *(khớp vùng với Neon DB)*
    - **Root Directory:** `backend`
    - **Runtime:** `Node`
-   - **Build Command:** `npm ci && npx prisma generate && npm run build`
+   - **Build Command:** `npm install --include=dev && npx prisma generate && npm run build`
    - **Start Command:** `npx prisma migrate deploy && npm start`
    - **Instance Type:** `Free`
 3. Trong mục **Environment Variables**, thêm các biến sau:
