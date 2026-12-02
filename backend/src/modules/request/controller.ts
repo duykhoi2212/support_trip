@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthenticatedRequest } from '../../middlewares/auth.js';
 import { RequestService } from './service.js';
+import { persistUploadedImage } from '../file-storage/storage.js';
 import {
   createRideRequestSchema,
   createPackageRequestSchema,
@@ -36,7 +37,7 @@ export class RequestController {
     try {
       const userId = req.user!.id;
       if (req.file) {
-        req.body.photo_url = `/uploads/${req.file.filename}`;
+        req.body.photo_url = await persistUploadedImage(req.file, 'packages');
       }
       const input = createPackageRequestSchema.parse(req.body);
       const request = await RequestService.createPackageRequest(userId, input);

@@ -10,6 +10,7 @@ import {
 } from './schema.js';
 import { AuthenticatedRequest } from '../../middlewares/auth.js';
 import { AppError } from '../../middlewares/errorHandler.js';
+import { persistUploadedImage } from '../file-storage/storage.js';
 
 export class AuthController {
   static async register(req: Request, res: Response, next: NextFunction) {
@@ -97,8 +98,8 @@ export class AuthController {
         throw new AppError(400, 'FILE_MISSING', 'Vui lòng chọn một tệp hình ảnh để tải lên.');
       }
 
-      const relativePath = `/uploads/${req.file.filename}`;
-      const updatedUser = await AuthService.updateAvatar(req.user.id, relativePath);
+      const avatarUrl = await persistUploadedImage(req.file, 'avatars');
+      const updatedUser = await AuthService.updateAvatar(req.user.id, avatarUrl);
 
       res.status(200).json({
         success: true,

@@ -95,3 +95,6 @@ dist-ssr
 # Uploaded assets (keep gitkeep)
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# Local data backups (never commit database dumps or secrets)
+backups/

@@ -3,17 +3,18 @@ import path from 'path';
 import fs from 'fs';
 import { AppError } from '../../middlewares/errorHandler.js';
 import { config } from '../../config/index.js';
+import { isCloudinaryEnabled } from './storage.js';
 
 // Đường dẫn tuyệt đối chuẩn xác đến thư mục uploads ở gốc backend
 export const uploadDir = path.resolve(process.cwd(), config.UPLOAD_DIR || 'uploads');
 
-// Đảm bảo thư mục uploads luôn tồn tại
+// Đảm bảo thư mục uploads luôn tồn tại (cho chế độ lưu trữ đĩa cục bộ / VPS)
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Cấu hình lưu trữ tệp trên đĩa VPS
-const storage = multer.diskStorage({
+// Chế độ lưu trữ song song: dùng memoryStorage khi bật Cloudinary (PaaS Free), ngược lại dùng diskStorage
+const diskStorage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, uploadDir);
   },
@@ -24,6 +25,8 @@ const storage = multer.diskStorage({
     cb(null, `${uniqueSuffix}${ext}`);
   },
 });
+
+const storage = isCloudinaryEnabled() ? multer.memoryStorage() : diskStorage;
 
 // Bộ lọc định dạng tệp (chỉ chấp nhận JPG, JPEG, PNG, WEBP)
 const fileFilter = (

@@ -3,6 +3,7 @@ import { VehicleService } from './service.js';
 import { createVehicleSchema, updateVehicleSchema } from './schema.js';
 import { AuthenticatedRequest } from '../../middlewares/auth.js';
 import { AppError } from '../../middlewares/errorHandler.js';
+import { persistUploadedImage } from '../file-storage/storage.js';
 
 export class VehicleController {
   static async create(req: AuthenticatedRequest, res: Response, next: NextFunction) {
@@ -17,9 +18,11 @@ export class VehicleController {
       if (!photoFile) throw new AppError(400, 'PHOTO_REQUIRED', 'Vui lòng tải lên ảnh chụp phương tiện.');
 
       const validated = createVehicleSchema.parse(req.body);
-      const photoUrl = `/uploads/${photoFile.filename}`;
-      const fuelPhotoUrl = fuelPhotoFile ? `/uploads/${fuelPhotoFile.filename}` : undefined;
-      const inspectionPhotoUrl = inspectionPhotoFile ? `/uploads/${inspectionPhotoFile.filename}` : undefined;
+      const [photoUrl, fuelPhotoUrl, inspectionPhotoUrl] = await Promise.all([
+        persistUploadedImage(photoFile, 'vehicles'),
+        fuelPhotoFile ? persistUploadedImage(fuelPhotoFile, 'vehicles') : Promise.resolve(undefined),
+        inspectionPhotoFile ? persistUploadedImage(inspectionPhotoFile, 'vehicles') : Promise.resolve(undefined),
+      ]);
 
       const vehicle = await VehicleService.createVehicle(
         req.user.id,
@@ -79,9 +82,11 @@ export class VehicleController {
       const fuelPhotoFile = files?.fuel_photo?.[0];
       const inspectionPhotoFile = files?.inspection_photo?.[0];
 
-      const newPhotoUrl = photoFile ? `/uploads/${photoFile.filename}` : undefined;
-      const fuelPhotoUrl = fuelPhotoFile ? `/uploads/${fuelPhotoFile.filename}` : undefined;
-      const inspectionPhotoUrl = inspectionPhotoFile ? `/uploads/${inspectionPhotoFile.filename}` : undefined;
+      const [newPhotoUrl, fuelPhotoUrl, inspectionPhotoUrl] = await Promise.all([
+        photoFile ? persistUploadedImage(photoFile, 'vehicles') : Promise.resolve(undefined),
+        fuelPhotoFile ? persistUploadedImage(fuelPhotoFile, 'vehicles') : Promise.resolve(undefined),
+        inspectionPhotoFile ? persistUploadedImage(inspectionPhotoFile, 'vehicles') : Promise.resolve(undefined),
+      ]);
 
       const updated = await VehicleService.updateVehicle(
         req.user.id,

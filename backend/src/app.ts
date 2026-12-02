@@ -27,10 +27,10 @@ app.use(
   })
 );
 
-// Cấu hình CORS theo danh sách origin cho phép trong production
+// Cấu hình CORS theo danh sách origin cho phép trong production (tự chuẩn hóa bỏ dấu / cuối)
 const allowedOrigins = (config.CORS_ORIGINS || config.FRONTEND_URL || '')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
@@ -40,7 +40,8 @@ app.use(
       if (!origin || config.NODE_ENV !== 'production') {
         return callback(null, true);
       }
-      if (allowedOrigins.includes(origin)) {
+      const normalizedOrigin = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
       return callback(new Error('Không được phép truy cập từ nguồn (CORS) này.'));

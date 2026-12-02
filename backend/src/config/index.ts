@@ -16,6 +16,11 @@ const envSchema = z.object({
   GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
   UPLOAD_DIR: z.string().default('uploads'),
   MAX_FILE_SIZE_MB: z.coerce.number().default(5),
+  // Lưu trữ ảnh đám mây Cloudinary (bắt buộc cho PaaS miễn phí như Render; để trống sẽ lưu đĩa cục bộ)
+  CLOUDINARY_CLOUD_NAME: z.string().default(''),
+  CLOUDINARY_API_KEY: z.string().default(''),
+  CLOUDINARY_API_SECRET: z.string().default(''),
+  CLOUDINARY_FOLDER: z.string().default('gox'),
   // Gửi email (quên mật khẩu). Để trống SMTP_HOST khi phát triển: link được in ra console.
   SMTP_HOST: z.string().default(''),
   SMTP_PORT: z.coerce.number().default(465),
